@@ -1,0 +1,5 @@
+.git
+.env
+contoh-data.json
+service-account*.json
+*.md

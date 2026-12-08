@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Keuangan TDA Bandung</title>
+<meta name="theme-color" content="#1646AD">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/img/icon-192.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Keuangan TDA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--blue:#1646AD;--navy:#0b2d76;--teal:#39949b;--gold:#d5b05a;--bg:#eef2f9;--surface:#fff;--ink:#0f2350;--mute:#5a6a8c;--line:#dde4f1;--card:#f2f5fb;--up:#127a52;--down:#c8372d;--shadow:0 6px 22px rgba(15,35,80,.08)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Poppins",system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.15}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)}
+.top{color:#fff;background:radial-gradient(120% 140% at 0% 0%,rgba(57,148,155,.9) 0%,rgba(57,148,155,0) 42%),linear-gradient(165deg,#1646AD 0%,#0e388b 55%,#0b2d76 100%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding:20px 0 12px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{height:56px;width:auto}
+.brand img.lets{height:50px}
+.brand .sep{width:1px;align-self:stretch;background:rgba(255,255,255,.35)}
+.brand h1{font-size:clamp(19px,2.6vw,28px);font-weight:700}
+.brand h1 span{color:#f2d898}
+.brand p{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.8)}
+.live{display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.88)}
+.dot{width:9px;height:9px;border-radius:50%;background:#ecd697;animation:pl 2s infinite}
+@keyframes pl{50%{opacity:.35}}
+.btn{white-space:nowrap;font:600 13px "Poppins",sans-serif;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:var(--surface);color:var(--blue)}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
+a.btn{text-decoration:none;display:inline-block}
+.who{font-size:12px;color:rgba(255,255,255,.75)}
+.btn.gold{background:linear-gradient(90deg,#ecd697,#d5b05a);color:#3a2a05}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.tab:focus-visible{outline:3px solid #ecd697;outline-offset:2px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab{flex:none;font:600 14px "Poppins",sans-serif;background:none;border:0;color:rgba(255,255,255,.75);padding:12px 14px;border-bottom:3px solid transparent;cursor:pointer}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:#ecd697}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:18px 0}
+.filters label{display:flex;flex-direction:column;font-size:12px;font-weight:600;color:var(--mute);gap:4px}
+select,input{font:14px "Poppins",sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-width:150px}
+.filters .sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--surface);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.kpi.main{background:linear-gradient(160deg,#0e388b,#0b2d76);color:#fff}
+.kpi small{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.kpi.main small{color:#f2d898}
+.kpi b{display:block;font-size:clamp(18px,2.2vw,24px);margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12px;color:var(--mute)}.kpi.main .sub{color:rgba(255,255,255,.75)}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px}
+.card{background:var(--surface);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-top:14px}
+.grid2 .card{margin-top:0}
+.card h2{font-size:17px;margin-bottom:12px}
+.card h2 small{font-weight:400;color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.03em;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
+tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0}
+.up{color:var(--up)}.down{color:var(--down)}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--card);color:var(--blue)}
+.pill.out{color:var(--down)}
+.scroll{overflow-x:auto}
+.bars{display:flex;align-items:flex-end;gap:10px;height:220px;padding-top:10px}
+.bars .m{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars .pair{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.bars .b{width:42%;max-width:22px;border-radius:5px 5px 0 0;min-height:2px}
+.bars .in{background:var(--blue)}.bars .out{background:var(--gold)}
+.bars span{font-size:11px;color:var(--mute);font-weight:600}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rek{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rek:last-child{border:0}
+.rek b{font-variant-numeric:tabular-nums}
+.crumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:13px}
+.crumb button{background:none;border:0;color:var(--blue);font:600 13px "Poppins";cursor:pointer;padding:0}
+.pager{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--mute)}
+.pager .btn{background:var(--card)}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9;font-weight:600;color:var(--blue)}
+.err{background:#fde7e4;color:#8a2219;padding:12px 16px;border-radius:12px;margin-top:14px;display:none}
+footer{margin:24px 0 28px;padding:24px 18px;border-radius:16px;text-align:center;font-size:12px;color:rgba(255,255,255,.85);background:linear-gradient(165deg,#1646AD 0%,#0e388b 55%,#0b2d76 100%);display:flex;flex-direction:column;align-items:center;gap:12px}
+footer img{height:72px;width:auto}
+footer a{color:#f2d898}
+.dl{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:560px){.live{width:100%;justify-content:flex-end}.live #upd{margin-right:auto}.brand img{height:44px}.brand img.lets{height:38px}.brand .sep{display:none}.filters label{flex:1 1 45%}select,input{min-width:0;width:100%}.hide-s{display:none}.bars{gap:4px}.bars span{font-size:9px}td,th{padding:8px 6px}}
+@media print{.top nav,.filters,.dl,.pager,.live .btn,footer a{display:none!important}body{background:#fff}.card,.kpi{box-shadow:none;border:1px solid #ccd}.top,footer{-webkit-print-color-adjust:exact;print-color-adjust:exact}.kpi.main{-webkit-print-color-adjust:exact;print-color-adjust:exact}section[hidden]{display:none}}
+</style>
+</head>
+<body>
+<div class="load" id="load">Memuat data dari spreadsheet…</div>
+<header class="top">
+  <div class="wrap">
+    <div class="head">
+      <div class="brand">
+        <img src="/img/logo-tda.png" alt="Logo TDA Bandung">
+        <img class="lets" src="/img/lets.png" alt="Let's Together 9.0">
+        <div class="sep"></div>
+        <div><h1>Laporan Keuangan <span>TDA Bandung</span></h1><p>TDA Bandung 2026–2027 · Agustus 2026 – Juli 2027</p></div>
+      </div>
+      <div class="live"><span class="dot"></span><span id="upd">—</span><span class="who hide-s" id="who"></span><button class="btn ghost" id="refresh">Muat ulang</button><a class="btn ghost" id="logout" href="/logout" title="Keluar">Keluar</a></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-t="ringkasan" aria-selected="true">Ringkasan</button>
+      <button class="tab" role="tab" data-t="divisi" aria-selected="false">Per Divisi</button>
+      <button class="tab" role="tab" data-t="kegiatan" aria-selected="false">Per Kegiatan</button>
+      <button class="tab" role="tab" data-t="transaksi" aria-selected="false">Transaksi</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="filters">
+    <label>Bulan<select id="fBulan"></select></label>
+    <label>Divisi<select id="fDivisi"></select></label>
+    <label>Kegiatan<select id="fKeg"></select></label>
+    <label>Rekening<select id="fRek"></select></label>
+    <span class="sp"></span>
+    <div class="dl">
+      <button class="btn gold" id="xlsx">Unduh Excel</button>
+      <button class="btn" id="csv">CSV</button>
+      <button class="btn" id="pdf">PDF / Cetak</button>
+    </div>
+  </div>
+  <div class="err" id="err"></div>
+
+  <div class="kpis">
+    <div class="kpi main"><small>Saldo kas saat ini</small><b id="kSaldo">—</b><div class="sub" id="kSaldoSub"></div></div>
+    <div class="kpi"><small>Pemasukan</small><b class="up" id="kIn">—</b><div class="sub" id="kInSub"></div></div>
+    <div class="kpi"><small>Pengeluaran</small><b class="down" id="kOut">—</b><div class="sub" id="kOutSub"></div></div>
+    <div class="kpi"><small>Selisih</small><b id="kNet">—</b><div class="sub" id="kNetSub">sesuai filter</div></div>
+  </div>
+
+  <section data-s="ringkasan">
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><h2>Arus kas per bulan <small id="barNote"></small></h2><div class="bars" id="bars"></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Pemasukan</span><span><i style="background:var(--gold)"></i>Pengeluaran</span></div></div>
+      <div class="card"><h2>Saldo per rekening</h2><div id="rek"></div></div>
+    </div>
+    <div class="card"><h2>Divisi teratas <small>klik baris untuk melihat kegiatan</small></h2><div class="scroll"><table id="tTopDiv"></table></div></div>
+  </section>
+
+  <section data-s="divisi" hidden>
+    <div class="card"><h2>Rekap per divisi <small>klik baris untuk melihat kegiatan</small></h2><div class="scroll"><table id="tDiv"></table></div></div>
+  </section>
+
+  <section data-s="kegiatan" hidden>
+    <div class="card"><div class="crumb" id="crumbK"></div><h2>Rekap per kegiatan <small>klik baris untuk melihat transaksi</small></h2><div class="scroll"><table id="tKeg"></table></div></div>
+  </section>
+
+  <section data-s="transaksi" hidden>
+    <div class="card">
+      <div class="filters" style="margin:0 0 12px"><label style="flex:1">Cari uraian / nama<input id="q" type="search" placeholder="mis. Geary, Badminton, Fliptech"></label>
+        <label>Jenis<select id="fJenis"><option value="">Semua</option><option value="in">Pemasukan</option><option value="out">Pengeluaran</option></select></label></div>
+      <div class="scroll"><table id="tTrx"></table></div>
+      <div class="pager"><button class="btn" id="prev">‹ Sebelumnya</button><span id="pinfo"></span><button class="btn" id="next">Berikutnya ›</button></div>
+    </div>
+  </section>
+
+  <footer><img src="/img/lets.png" alt="Let's Together 9.0"><div>Data dibaca langsung dari sheet <b>ARUS KAS</b> dan diperbarui otomatis setiap 1 menit. Input transaksi tetap dilakukan di spreadsheet. <a id="sheetLink" href="#" target="_blank" rel="noopener">Buka spreadsheet</a></div></footer>
+</main>
+
+<script>
+const MONTHS=['AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER','JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI'];
+const SHORT={AGUSTUS:'Agu',SEPTEMBER:'Sep',OKTOBER:'Okt',NOVEMBER:'Nov',DESEMBER:'Des',JANUARI:'Jan',FEBRUARI:'Feb',MARET:'Mar',APRIL:'Apr',MEI:'Mei',JUNI:'Jun',JULI:'Jul'};
+const $=id=>document.getElementById(id);
+const rp=n=>(n<0?'-':'')+'Rp '+Math.round(Math.abs(n)).toLocaleString('id-ID');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ALL=[],page=0,tab='ringkasan';const PER=25;
+
+function parse(r){return{tgl:r[0],bulan:r[1],kat:r[2],keg:r[3]||'(TANPA KEGIATAN)',ur:r[4],div:r[5]||'(BELUM DIKATEGORIKAN)',sum:r[6],rek:r[7],masuk:+r[8]||0,keluar:+r[9]||0,row:r[10],awal:/saldo awal/i.test(r[2])||r[3]==='SALDO AWAL',key:dkey(r[0])}}
+function dkey(s){const m=String(s).match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:\s+(\d{1,2})[.:](\d{2}))?/);if(!m)return s;return m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0')+(m[4]||'00').padStart(2,'0')+(m[5]||'00')}
+
+function load(fresh){
+  fetch('/api/data'+(fresh?'?fresh=1':''),{credentials:'same-origin'}).then(async r=>{
+    if(r.status===401){location.href='/';return}
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||r.status);
+    got(d);
+  }).catch(e=>{$('load').style.display='none';const x=$('err');x.style.display='block';x.textContent='Gagal memuat data: '+(e&&e.message||e)});
+}
+fetch('/api/me').then(r=>r.ok?r.json():null).then(m=>{if(m)$('who').textContent=m.email}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+function got(d){
+  ALL=d.rows.map(parse);$('load').style.display='none';$('err').style.display='none';
+  $('upd').textContent='Diperbarui '+new Date(d.updated).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  if(d.sheetUrl)$('sheetLink').href=d.sheetUrl;
+  fillFilters();render();
+}
+function opts(sel,list,label){const v=sel.value;sel.innerHTML='<option value="">'+label+'</option>'+list.map(x=>`<option>${esc(x)}</option>`).join('');if(list.includes(v))sel.value=v}
+function uniq(a){return[...new Set(a.filter(Boolean))].sort()}
+function fillFilters(){
+  const mon=MONTHS.filter(m=>ALL.some(r=>r.bulan===m));
+  opts($('fBulan'),mon,'Semua bulan');opts($('fDivisi'),uniq(ALL.filter(r=>!r.awal).map(r=>r.div)),'Semua divisi');
+  const d=$('fDivisi').value;opts($('fKeg'),uniq(ALL.filter(r=>!r.awal&&(!d||r.div===d)).map(r=>r.keg)),'Semua kegiatan');
+  opts($('fRek'),uniq(ALL.map(r=>r.rek)),'Semua rekening');
+}
+function filtered(opt={}){
+  const b=$('fBulan').value,d=$('fDivisi').value,k=$('fKeg').value,rk=$('fRek').value;
+  return ALL.filter(r=>!r.awal&&(k==='TRANSFER ANTAR REKENING'||r.keg!=='TRANSFER ANTAR REKENING')&&(opt.noMonth||!b||r.bulan===b)&&(!d||r.div===d)&&(!k||r.keg===k)&&(!rk||r.rek===rk));
+}
+const sum=(a,f)=>a.reduce((s,r)=>s+r[f],0);
+function group(rows,key){const m=new Map();rows.forEach(r=>{const g=m.get(r[key])||{k:r[key],in:0,out:0,n:0,div:r.div};g.in+=r.masuk;g.out+=r.keluar;g.n++;m.set(r[key],g)});return[...m.values()].sort((a,b)=>(b.in+b.out)-(a.in+a.out))}
+
+function render(){
+  const rk=$('fRek').value;
+  const base=ALL.filter(r=>!rk||r.rek===rk);
+  const saldo=sum(base,'masuk')-sum(base,'keluar');
+  const awal=sum(base.filter(r=>r.awal),'masuk');
+  $('kSaldo').textContent=rp(saldo);$('kSaldoSub').textContent='Kas awal Agustus '+rp(awal);
+  const F=filtered();const tin=sum(F,'masuk'),tout=sum(F,'keluar');
+  $('kIn').textContent=rp(tin);$('kInSub').textContent=F.filter(r=>r.masuk).length+' transaksi';
+  $('kOut').textContent=rp(tout);$('kOutSub').textContent=F.filter(r=>r.keluar).length+' transaksi';
+  const net=tin-tout;$('kNet').textContent=rp(net);$('kNet').className=net<0?'down':'up';
+  const parts=[$('fBulan').value,$('fDivisi').value,$('fKeg').value].filter(Boolean);$('kNetSub').textContent=parts.length?parts.join(' · '):'seluruh periode';
+
+  // bars
+  const FM=filtered({noMonth:true});const sel=$('fBulan').value;
+  const per=MONTHS.map(m=>({m,in:sum(FM.filter(r=>r.bulan===m),'masuk'),out:sum(FM.filter(r=>r.bulan===m),'keluar')}));
+  const mx=Math.max(1,...per.map(p=>Math.max(p.in,p.out)));
+  $('bars').innerHTML=per.map(p=>`<div class="m" title="${p.m}: masuk ${rp(p.in)}, keluar ${rp(p.out)}" style="${sel&&sel!==p.m?'opacity:.35':''}"><div class="pair"><div class="b in" style="height:${p.in/mx*100}%"></div><div class="b out" style="height:${p.out/mx*100}%"></div></div><span>${SHORT[p.m]}</span></div>`).join('');
+  $('barNote').textContent='';
+
+  // rekening
+  $('rek').innerHTML=uniq(ALL.map(r=>r.rek)).map(k=>{const a=ALL.filter(r=>r.rek===k);const s=sum(a,'masuk')-sum(a,'keluar');return`<div class="rek"><span>${esc(k)}</span><b>${rp(s)}</b></div>`}).join('')+`<div class="rek"><span><b>Total</b></span><b>${rp(sum(ALL,'masuk')-sum(ALL,'keluar'))}</b></div>`;
+
+  // divisi
+  const G=group(F,'div');
+  const divTable=(rows,limit)=>{const r=limit?rows.slice(0,limit):rows;return`<thead><tr><th>Divisi</th><th class="n">Pemasukan</th><th class="n">Pengeluaran</th><th class="n">Selisih</th><th class="n hide-s">Trx</th></tr></thead><tbody>${r.map(g=>`<tr class="click" data-div="${esc(g.k)}"><td><b>${esc(g.k)}</b></td><td class="n up">${rp(g.in)}</td><td class="n down">${rp(g.out)}</td><td class="n ${g.in-g.out<0?'down':''}">${rp(g.in-g.out)}</td><td class="n hide-s">${g.n}</td></tr>`).join('')||'<tr><td colspan=5 class="empty">Tidak ada data</td></tr>'}</tbody><tfoot><tr><td>Total</td><td class="n">${rp(tin)}</td><td class="n">${rp(tout)}</td><td class="n">${rp(net)}</td><td class="n hide-s">${F.length}</td></tr></tfoot>`};
+  $('tTopDiv').innerHTML=divTable(G,6);$('tDiv').innerHTML=divTable(G);
+
+  // kegiatan
+  const d=$('fDivisi').value;
+  $('crumbK').innerHTML=d?`<button data-clear="1">Semua divisi</button> › <b>${esc(d)}</b>`:'<span class="pill">Semua divisi</span>';
+  const K=group(F,'keg');
+  $('tKeg').innerHTML=`<thead><tr><th>Kegiatan</th><th class="hide-s">Divisi</th><th class="n">Pemasukan</th><th class="n">Pengeluaran</th><th class="n">Selisih</th></tr></thead><tbody>${K.map(g=>`<tr class="click" data-keg="${esc(g.k)}"><td><b>${esc(g.k)}</b><div class="hide-s" style="font-size:12px;color:var(--mute)">${g.n} transaksi</div></td><td class="hide-s">${esc([...new Set(F.filter(r=>r.keg===g.k).map(r=>r.div))].join(', '))}</td><td class="n up">${rp(g.in)}</td><td class="n down">${rp(g.out)}</td><td class="n ${g.in-g.out<0?'down':''}">${rp(g.in-g.out)}</td></tr>`).join('')||'<tr><td colspan=5 class="empty">Tidak ada data</td></tr>'}</tbody><tfoot><tr><td>Total</td><td class="hide-s"></td><td class="n">${rp(tin)}</td><td class="n">${rp(tout)}</td><td class="n">${rp(net)}</td></tr></tfoot>`;
+  renderTrx();
+}
+function trxRows(){
+  const q=$('q').value.trim().toLowerCase(),j=$('fJenis').value;
+  return filtered().filter(r=>(!j||(j==='in'?r.masuk:r.keluar))&&(!q||(r.ur+' '+r.keg+' '+r.sum+' '+r.div).toLowerCase().includes(q))).sort((a,b)=>a.key<b.key?1:-1);
+}
+function renderTrx(){
+  const T=trxRows();const pages=Math.max(1,Math.ceil(T.length/PER));page=Math.min(page,pages-1);
+  const s=T.slice(page*PER,page*PER+PER);
+  $('tTrx').innerHTML=`<thead><tr><th>Tanggal</th><th>Uraian</th><th class="hide-s">Kegiatan / Divisi</th><th class="n">Jumlah</th></tr></thead><tbody>${s.map(r=>`<tr><td style="white-space:nowrap">${esc(r.tgl)}</td><td>${esc(r.ur)}<div style="font-size:12px;color:var(--mute)">${esc(r.sum)} · ${esc(r.rek.split(' ')[0])}</div></td><td class="hide-s"><span class="pill">${esc(r.keg)}</span><div style="font-size:12px;color:var(--mute)">${esc(r.div)}</div></td><td class="n ${r.masuk?'up':'down'}">${r.masuk?'+'+rp(r.masuk):'-'+rp(r.keluar)}</td></tr>`).join('')||'<tr><td colspan=4 class="empty">Tidak ada transaksi</td></tr>'}</tbody>`;
+  $('pinfo').textContent=T.length?`${page*PER+1}–${Math.min(T.length,page*PER+PER)} dari ${T.length}`:'';
+  $('prev').disabled=page<=0;$('next').disabled=page>=pages-1;
+}
+function show(t){tab=t;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('section[data-s]').forEach(s=>s.hidden=s.dataset.s!==t)}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
+['fBulan','fKeg','fRek','fJenis'].forEach(id=>$(id).onchange=()=>{page=0;render()});
+$('fDivisi').onchange=()=>{$('fKeg').value='';fillFilters();page=0;render()};
+$('q').oninput=()=>{page=0;renderTrx()};
+$('prev').onclick=()=>{page--;renderTrx()};$('next').onclick=()=>{page++;renderTrx()};
+$('refresh').onclick=()=>load(true);
+document.addEventListener('click',e=>{
+  const dv=e.target.closest('tr[data-div]');if(dv){$('fDivisi').value=dv.dataset.div;$('fKeg').value='';fillFilters();render();show('kegiatan');return}
+  const kg=e.target.closest('tr[data-keg]');if(kg){$('fKeg').value=kg.dataset.keg;page=0;render();show('transaksi');return}
+  if(e.target.dataset.clear){$('fDivisi').value='';$('fKeg').value='';fillFilters();render()}
+});
+$('pdf').onclick=()=>window.print();
+function label(){return['Laporan Keuangan TDA Bandung',$('fBulan').value,$('fDivisi').value,$('fKeg').value].filter(Boolean).join(' - ')}
+$('csv').onclick=()=>{
+  const T=trxRows();const rows=[['Tanggal','Bulan','Kategori','Kegiatan','Uraian','Divisi','Sumber Dana','Rekening','Pemasukan','Pengeluaran']].concat(T.map(r=>[r.tgl,r.bulan,r.kat,r.keg,r.ur,r.div,r.sum,r.rek,r.masuk||'',r.keluar||'']));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=label()+'.csv';a.click();
+};
+$('xlsx').onclick=()=>{
+  if(!window.XLSX){alert('Pustaka Excel belum termuat, coba lagi sebentar.');return}
+  const F=filtered(),wb=XLSX.utils.book_new();
+  const add=(name,aoa,w)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name)};
+  const tin=sum(F,'masuk'),tout=sum(F,'keluar');
+  add('Ringkasan',[[label()],['Diunduh',new Date().toLocaleString('id-ID')],[],['Saldo kas saat ini',sum(ALL,'masuk')-sum(ALL,'keluar')],['Pemasukan',tin],['Pengeluaran',tout],['Selisih',tin-tout],[],['Bulan','Pemasukan','Pengeluaran','Selisih']].concat(MONTHS.map(m=>{const a=F.filter(r=>r.bulan===m);return[m,sum(a,'masuk'),sum(a,'keluar'),sum(a,'masuk')-sum(a,'keluar')]})),[26,18,18,18]);
+  add('Per Divisi',[['Divisi','Pemasukan','Pengeluaran','Selisih','Jumlah transaksi']].concat(group(F,'div').map(g=>[g.k,g.in,g.out,g.in-g.out,g.n])),[24,16,16,16,10]);
+  add('Per Kegiatan',[['Kegiatan','Divisi','Pemasukan','Pengeluaran','Selisih','Jumlah transaksi']].concat(group(F,'keg').map(g=>[g.k,[...new Set(F.filter(r=>r.keg===g.k).map(r=>r.div))].join(', '),g.in,g.out,g.in-g.out,g.n])),[26,20,16,16,16,10]);
+  const T=trxRows();
+  add('Transaksi',[['Tanggal','Bulan','Kategori','Kegiatan','Uraian','Divisi','Sumber Dana','Rekening','Pemasukan','Pengeluaran']].concat(T.map(r=>[r.tgl,r.bulan,r.kat,r.keg,r.ur,r.div,r.sum,r.rek,r.masuk||null,r.keluar||null])),[17,11,15,22,50,14,16,24,14,14]);
+  XLSX.writeFile(wb,label()+'.xlsx');
+};
+load();setInterval(()=>{if(!document.hidden)load()},60000);
+</script>
+</body>
+</html>

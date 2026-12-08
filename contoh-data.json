@@ -1,0 +1,76 @@
+{
+ "values": [
+  [
+   "TANGGAL",
+   "BULAN",
+   "KATEGORI",
+   "KETERANGAN / KEGIATAN",
+   "URAIAN",
+   "DIVISI",
+   "SUMBER DANA",
+   "REKENING",
+   " PEMASUKAN",
+   " PENGELUARAN"
+  ],
+  [
+   "01-08-2026 00.00",
+   "AGUSTUS",
+   "Saldo Awal",
+   "SALDO AWAL",
+   "SALDO AWAL AGUSTUS",
+   "",
+   "Saldo BSI",
+   "BSI Kas 709-581-9332",
+   5000000,
+   ""
+  ],
+  [
+   "05-08-2026 10.00",
+   "AGUSTUS",
+   "Pemasukan BSI",
+   "BADMINTON",
+   "Iuran badminton (contoh)",
+   "FUN",
+   "Iuran Anggota",
+   "BSI Kas 709-581-9332",
+   150000,
+   ""
+  ],
+  [
+   "12-08-2026 14.30",
+   "AGUSTUS",
+   "Pengeluaran BSI",
+   "AGUSTUSAN TDA",
+   "Sewa tenda (contoh)",
+   "EVENT",
+   "Saldo BSI",
+   "BSI Kas 709-581-9332",
+   "",
+   750000
+  ],
+  [
+   "03-09-2026 09.15",
+   "SEPTEMBER",
+   "Pemasukan BSI",
+   "SPONSORSHIP",
+   "Sponsor contoh",
+   "INTERNAL",
+   "Sponsorship",
+   "BSI Kas 709-581-9332",
+   2000000,
+   ""
+  ],
+  [
+   "10-09-2026 16.00",
+   "SEPTEMBER",
+   "Pengeluaran BSI",
+   "BIAYA ADMINISTRASI",
+   "Biaya admin bank",
+   "BENDAHARA",
+   "Saldo BSI",
+   "BSI Kas 709-581-9332",
+   "",
+   6500
+  ]
+ ]
+}

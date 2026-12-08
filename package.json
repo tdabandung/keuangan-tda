@@ -1,0 +1,12 @@
+{
+  "name": "keuangan-tda",
+  "version": "1.0.0",
+  "description": "Dashboard Laporan Keuangan TDA Bandung (bendahara.tdabandung.org)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "DEV_NO_AUTH=1 MOCK_DATA=contoh-data.json node server.js"
+  },
+  "engines": { "node": ">=18" }
+}
