@@ -27,6 +27,10 @@ p{margin:0 0 28px;color:rgba(255,255,255,.82)}
 background:#fff;color:#0f2350;font:600 15px "Poppins",sans-serif;text-decoration:none}
 .g:hover{background:#f2f5fb}.g:focus-visible{outline:3px solid #d5b05a;outline-offset:2px}
 .note{font-size:12.5px;color:#5a6a8c;margin-top:14px}
+.lbl{display:block;font-weight:600;font-size:14px;margin-bottom:10px}
+#pin{width:100%;font:600 26px "Poppins",sans-serif;letter-spacing:.4em;text-align:center;padding:12px;border:1px solid #dde4f1;border-radius:14px;margin-bottom:14px;color:#0f2350}
+#pin:focus{outline:3px solid #d5b05a;outline-offset:2px}
+button.g{cursor:pointer;background:#1646AD;color:#fff;border:0}button.g:hover{background:#0e388b}button.g:disabled{opacity:.6;cursor:wait}
 .err{background:#fde7e4;color:#8a2219;padding:10px 14px;border-radius:12px;margin-bottom:16px;font-size:13.5px;display:none;text-align:left}
 footer{margin-top:22px;font-size:12px;color:rgba(255,255,255,.7)}
 </style>
@@ -38,18 +42,31 @@ footer{margin-top:22px;font-size:12px;color:rgba(255,255,255,.7)}
   <p>Khusus pengurus TDA Bandung 2026–2027</p>
   <div class="card">
     <div class="err" id="err"></div>
-    <a class="g" href="/login">
-      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-      Masuk dengan Google
-    </a>
-    <div class="note">Hanya email pengurus yang terdaftar yang bisa masuk.</div>
+    <form id="f" autocomplete="off">
+      <label for="pin" class="lbl">Masukkan kode PIN</label>
+      <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="current-password" placeholder="••••••" required autofocus>
+      <button class="g" type="submit" id="btn">Masuk</button>
+    </form>
+    <div class="note">PIN diberikan oleh bendahara. Hubungi bendahara jika belum punya.</div>
   </div>
   <footer>#TDABDG · Tangan Di Atas Bandung</footer>
 </main>
 <script>
-const q=new URLSearchParams(location.search),e=document.getElementById('err');
-if(q.get('e')==='ditolak'){e.style.display='block';e.textContent='Email '+(q.get('m')||'ini')+' belum terdaftar sebagai pengurus. Hubungi bendahara untuk didaftarkan.'}
-else if(q.get('e')==='gagal'){e.style.display='block';e.textContent='Login gagal, silakan coba lagi.'}
+const f=document.getElementById('f'),e=document.getElementById('err'),pin=document.getElementById('pin'),btn=document.getElementById('btn');
+const show=m=>{e.style.display=m?'block':'none';e.textContent=m||''};
+pin.addEventListener('input',()=>{pin.value=pin.value.replace(/\D/g,'')});
+f.addEventListener('submit',async ev=>{
+  ev.preventDefault();show('');
+  if(!/^\d{6,12}$/.test(pin.value)){show('PIN terdiri dari 6–12 angka.');return}
+  btn.disabled=true;btn.textContent='Memeriksa…';
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin.value})});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok){location.href='/';return}
+    show(d.error||'Login gagal, coba lagi.');pin.value='';pin.focus();
+  }catch{show('Tidak ada koneksi. Coba lagi.')}
+  btn.disabled=false;btn.textContent='Masuk';
+});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script>
 </body>

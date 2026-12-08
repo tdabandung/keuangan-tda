@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelola pengguna · Laporan Keuangan TDA Bandung</title>
+<meta name="theme-color" content="#1646AD">
+<link rel="icon" href="/img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1646AD;--navy:#0b2d76;--gold:#d5b05a;--bg:#eef2f9;--ink:#0f2350;--mute:#5a6a8c;--line:#dde4f1;--card:#f2f5fb;--down:#c8372d;--up:#127a52;--shadow:0 6px 22px rgba(15,35,80,.08)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Poppins",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(3vw,14px)}
+.top{color:#fff;background:radial-gradient(120% 140% at 0% 0%,rgba(57,148,155,.9) 0%,rgba(57,148,155,0) 42%),linear-gradient(165deg,#1646AD 0%,#0e388b 55%,#0b2d76 100%)}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:20px 0}
+.head h1{margin:0;font-size:clamp(19px,2.6vw,26px)}.head h1 span{color:#f2d898}
+.head p{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.8)}
+.btn{white-space:nowrap;font:600 13px "Poppins",sans-serif;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:#fff;color:var(--blue);text-decoration:none;display:inline-block}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn.pri{background:var(--blue);color:#fff}.btn.pri:disabled{opacity:.6}
+.btn.sm{padding:6px 12px;font-size:12px;background:var(--card)}
+.btn.del{color:var(--down)}
+.btn:focus-visible,input:focus-visible{outline:3px solid #ecd697;outline-offset:2px}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-top:16px}
+.card h2{margin:0 0 4px;font-size:17px}.card .hint{margin:0 0 14px;color:var(--mute);font-size:13px}
+form.add{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+form.add label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute);flex:1 1 200px}
+input{font:14px "Poppins",sans-serif;padding:9px 11px;border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.03em;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.act{text-align:right;white-space:nowrap}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.pinbox{display:none;background:#e8f6ee;border:1px solid #b9e2c9;color:#0d5a3b;border-radius:14px;padding:14px 16px;margin-top:14px}
+.pinbox b.pin{display:inline-block;font-size:26px;letter-spacing:.25em;margin:4px 0;font-variant-numeric:tabular-nums}
+.err{display:none;background:#fde7e4;color:#8a2219;padding:10px 14px;border-radius:12px;margin-top:12px;font-size:13.5px}
+.muted{color:var(--mute);font-size:12px}
+@media(max-width:560px){.hide-s{display:none}td,th{padding:8px 6px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="head">
+  <div><h1>Kelola pengguna <span>TDA Bandung</span></h1><p>Pengguna di sini hanya bisa melihat laporan, tidak bisa mengubah apa pun.</p></div>
+  <div><a class="btn ghost" href="/">‹ Kembali ke dashboard</a> <a class="btn ghost" href="/logout">Keluar</a></div>
+</div></div></header>
+<main class="wrap">
+  <section class="card">
+    <h2>Tambah pengguna</h2>
+    <p class="hint">Kosongkan PIN agar dibuatkan otomatis (6 angka). PIN hanya ditampilkan sekali, jadi langsung kirimkan ke orangnya.</p>
+    <form class="add" id="add" autocomplete="off">
+      <label>Nama<input id="name" maxlength="60" placeholder="mis. Rina – Sekretaris" required></label>
+      <label>PIN (opsional)<input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="otomatis"></label>
+      <button class="btn pri" id="addBtn">Buat PIN</button>
+    </form>
+    <div class="err" id="err"></div>
+    <div class="pinbox" id="pinbox"></div>
+  </section>
+  <section class="card">
+    <h2>Daftar pengguna</h2>
+    <p class="hint">Hapus atau reset PIN untuk mencabut akses; orang itu langsung keluar dari semua perangkat.</p>
+    <table id="list"></table>
+  </section>
+  <p class="muted" style="margin:16px 4px 28px">PIN admin diatur di Coolify (variabel <code>ADMIN_PIN</code>) dan tidak tampil di daftar ini.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tgl=s=>s?new Date(s).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'belum pernah';
+const err=m=>{$('err').style.display=m?'block':'none';$('err').textContent=m||''};
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json'}});
+  if(r.status===401||r.status===403&&path==='/api/users'&&!opt.method){location.href='/';throw new Error('login')}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||('Gagal ('+r.status+')'));
+  return d;
+}
+function showPin(name,pin,label){
+  const b=$('pinbox');b.style.display='block';
+  b.innerHTML=`${label} untuk <b>${esc(name)}</b>:<br><b class="pin">${esc(pin)}</b><br><button class="btn sm" id="copy">Salin pesan</button> <span class="muted">Login di ${esc(location.origin)}</span>`;
+  $('copy').onclick=()=>{navigator.clipboard.writeText(`Halo ${name}, ini PIN untuk melihat Laporan Keuangan TDA Bandung:\n${location.origin}\nPIN: ${pin}\n(Jangan dibagikan ke orang lain)`).then(()=>{$('copy').textContent='Tersalin ✓'})};
+}
+async function load(){
+  try{
+    const {users}=await api('/api/users');
+    $('list').innerHTML=users.length?`<thead><tr><th>Nama</th><th class="hide-s">Dibuat</th><th class="hide-s">Terakhir masuk</th><th></th></tr></thead><tbody>${users.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td class="hide-s">${tgl(u.created)}</td><td class="hide-s">${tgl(u.last)}</td><td class="act"><button class="btn sm" data-reset="${esc(u.id)}" data-name="${esc(u.name)}">Reset PIN</button> <button class="btn sm del" data-del="${esc(u.id)}" data-name="${esc(u.name)}">Hapus</button></td></tr>`).join('')}</tbody>`:'<tr><td class="empty">Belum ada pengguna. Tambahkan di atas.</td></tr>';
+  }catch(e){if(e.message!=='login')err(e.message)}
+}
+$('pin').oninput=()=>{$('pin').value=$('pin').value.replace(/\D/g,'')};
+$('add').onsubmit=async ev=>{
+  ev.preventDefault();err('');
+  const name=$('name').value.trim(),pin=$('pin').value.trim();
+  if(pin&&!/^\d{6,12}$/.test(pin)){err('PIN harus 6–12 angka.');return}
+  $('addBtn').disabled=true;
+  try{const d=await api('/api/users',{method:'POST',body:JSON.stringify({name,pin})});showPin(d.user.name,d.pin,'PIN baru');$('name').value='';$('pin').value='';load()}
+  catch(e){err(e.message)}
+  $('addBtn').disabled=false;
+};
+$('list').onclick=async ev=>{
+  const b=ev.target.closest('button');if(!b)return;err('');
+  const name=b.dataset.name;
+  if(b.dataset.del){
+    if(!confirm(`Hapus ${name}? PIN-nya langsung tidak bisa dipakai lagi.`))return;
+    try{await api('/api/users/'+b.dataset.del,{method:'DELETE'});$('pinbox').style.display='none';load()}catch(e){err(e.message)}
+  }else if(b.dataset.reset){
+    if(!confirm(`Buat PIN baru untuk ${name}? PIN lama langsung tidak berlaku.`))return;
+    try{const d=await api('/api/users/'+b.dataset.reset+'/reset',{method:'POST'});showPin(d.user.name,d.pin,'PIN baru');load()}catch(e){err(e.message)}
+  }
+};
+load();
+</script>
+</body>
+</html>
