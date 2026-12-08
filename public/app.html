@@ -28,12 +28,12 @@ h1,h2,h3{margin:0;line-height:1.15}
 .brand h1{font-size:clamp(19px,2.6vw,28px);font-weight:700}
 .brand h1 span{color:#f2d898}
 .brand p{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.8)}
-.live{display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.88)}
+.live{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:13px;color:rgba(255,255,255,.88)}
 .dot{width:9px;height:9px;border-radius:50%;background:#ecd697;animation:pl 2s infinite}
 @keyframes pl{50%{opacity:.35}}
 .btn{white-space:nowrap;font:600 13px "Poppins",sans-serif;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;background:var(--surface);color:var(--blue)}
 .btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
-a.btn{text-decoration:none;display:inline-block}
+a.btn{text-decoration:none;display:inline-block}a.btn[hidden]{display:none}
 .who{font-size:12px;color:rgba(255,255,255,.75)}
 .btn.gold{background:linear-gradient(90deg,#ecd697,#d5b05a);color:#3a2a05}
 .btn:focus-visible,select:focus-visible,input:focus-visible,.tab:focus-visible{outline:3px solid #ecd697;outline-offset:2px}
@@ -104,7 +104,7 @@ footer a{color:#f2d898}
         <div class="sep"></div>
         <div><h1>Laporan Keuangan <span>TDA Bandung</span></h1><p>TDA Bandung 2026–2027 · Agustus 2026 – Juli 2027</p></div>
       </div>
-      <div class="live"><span class="dot"></span><span id="upd">—</span><span class="who hide-s" id="who"></span><button class="btn ghost" id="refresh">Muat ulang</button><a class="btn ghost" id="logout" href="/logout" title="Keluar">Keluar</a></div>
+      <div class="live"><span class="dot"></span><span id="upd">—</span><span class="who hide-s" id="who"></span><button class="btn ghost" id="refresh">Muat ulang</button><a class="btn gold" id="adminLink" href="/admin" hidden>Kelola <span class="hide-s">pengguna</span></a><a class="btn ghost" id="logout" href="/logout" title="Keluar">Keluar</a></div>
     </div>
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" data-t="ringkasan" aria-selected="true">Ringkasan</button>
@@ -185,7 +185,7 @@ function load(fresh){
     got(d);
   }).catch(e=>{$('load').style.display='none';const x=$('err');x.style.display='block';x.textContent='Gagal memuat data: '+(e&&e.message||e)});
 }
-fetch('/api/me').then(r=>r.ok?r.json():null).then(m=>{if(m)$('who').textContent=m.email}).catch(()=>{});
+fetch('/api/me').then(r=>r.ok?r.json():null).then(m=>{if(!m)return;$('who').textContent=m.name+(m.role==='admin'?' (admin)':'');if(m.role==='admin')$('adminLink').hidden=false}).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 function got(d){
   ALL=d.rows.map(parse);$('load').style.display='none';$('err').style.display='none';

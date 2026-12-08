@@ -6,7 +6,9 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "dev": "DEV_NO_AUTH=1 MOCK_DATA=contoh-data.json node server.js"
+    "dev": "ADMIN_PIN=123456 SESSION_SECRET=uji-coba-lokal-uji-coba-lokal-uji-coba MOCK_DATA=contoh-data.json DATA_DIR=./data node server.js"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }
